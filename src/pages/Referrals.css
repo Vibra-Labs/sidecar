@@ -1,0 +1,36 @@
+.rf-page { max-width: 880px; margin: 0; display: flex; flex-direction: column; gap: 24px; }
+.rf-title { margin: 0; font-size: 28px; line-height: 34px; font-weight: 650; letter-spacing: -0.02em; color: var(--ink); }
+.rf-lede { margin: 4px 0 0; font-size: 15px; line-height: 22px; color: var(--ink-muted); }
+.rf-card-title { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--ink); }
+.rf-muted { margin: 0; font-size: 13px; line-height: 20px; color: var(--ink-muted); }
+
+.rf-share { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+.rf-share-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.rf-link {
+  flex: 1 1 260px; min-width: 0; height: 40px; padding: 0 12px; border-radius: var(--radius-md);
+  border: 1px solid var(--line-control); background: var(--surface-sunken); color: var(--ink);
+  font-family: var(--font-mono); font-size: 13px;
+}
+.rf-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+
+.rf-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 16px; }
+
+.rf-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.rf-step { display: flex; gap: 12px; align-items: flex-start; }
+.rf-step-num {
+  display: grid; place-items: center; width: 28px; height: 28px; flex: none; border-radius: var(--radius-pill);
+  background: var(--accent-soft); color: var(--accent-ink); font-size: 13px; font-weight: 700;
+}
+.rf-step-title { margin: 0; font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); }
+
+.rf-history { padding: 0 0 4px; }
+.rf-hhead { padding: 20px 20px 12px; }
+.rf-hnote { padding: 0 20px 16px; }
+.rf-hlist { list-style: none; margin: 0; padding: 0; }
+.rf-hrow {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 12px 20px; border-top: 1px solid var(--line);
+}
+.rf-hmain { display: flex; flex-direction: column; min-width: 0; }
+.rf-hname { font-size: 14px; line-height: 20px; font-weight: 600; color: var(--ink); overflow-wrap: anywhere; }
+.rf-hside { display: flex; align-items: center; gap: 12px; }

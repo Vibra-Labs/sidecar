@@ -1,0 +1,57 @@
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI Variable Text', 'Segoe UI', Roboto,
+    Helvetica, Arial, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+code {
+  font-family: source-code-pro, Menlo, Monaco, Consolas, 'Courier New',
+    monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Prevent iOS Safari zoom on input focus */
+input, textarea, select {
+  font-size: 16px !important;
+}
+
+/* Mantine input components */
+.mantine-Input-input,
+.mantine-Textarea-input,
+.mantine-Select-input,
+.mantine-DateTimePicker-input {
+  font-size: 16px !important;
+}
+
+/* Ensure touch targets are minimum 44x44px for mobile */
+@media (max-width: 768px) {
+  button, .mantine-Button-root, .mantine-ActionIcon-root {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* Keyboard focus indicators for accessibility (--focus comes from theme/sidecar.css) */
+*:focus-visible {
+  outline: 2px solid var(--focus, #c2410c) !important;
+  outline-offset: 2px !important;
+  border-radius: 4px;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--focus, #c2410c) !important;
+  outline-offset: 2px !important;
+}
+
+/* Mantine menus focus an invisible holder on open; it shouldn't draw an empty ring */
+.mantine-Menu-dropdown > div[data-autofocus]:focus-visible {
+  outline: none !important;
+}

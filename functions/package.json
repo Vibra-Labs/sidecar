@@ -1,0 +1,44 @@
+{
+  "name": "threads-analytics-backend",
+  "version": "1.0.0",
+  "description": "Threads Analytics Backend with Official API",
+  "main": "lib/index.js",
+  "scripts": {
+    "build": "tsc",
+    "build:watch": "tsc --watch",
+    "serve": "npm run build && firebase emulators:start --only functions",
+    "shell": "npm run build && firebase functions:shell",
+    "start": "npm run shell",
+    "deploy": "firebase deploy --only functions",
+    "logs": "firebase functions:log",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage"
+  },
+  "engines": {
+    "node": "20"
+  },
+  "dependencies": {
+    "@types/busboy": "^1.5.4",
+    "busboy": "^1.6.0",
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "firebase-admin": "^13.10.0",
+    "firebase-functions": "^6.6.0",
+    "resend": "^6.6.0",
+    "stripe": "^14.0.0"
+  },
+  "devDependencies": {
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^20.11.30",
+    "@types/supertest": "^6.0.3",
+    "jest": "^30.5.2",
+    "supertest": "^7.1.4",
+    "ts-jest": "^29.4.15",
+    "typescript": "^5.4.3"
+  },
+  "private": true,
+  "license": "MIT"
+}

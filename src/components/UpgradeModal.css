@@ -1,0 +1,7 @@
+/* Shared upgrade prompt pieces (UpgradeModal, PremiumGate, Upgrade page) */
+.up-checks { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 13px; line-height: 20px; color: var(--ink); }
+.up-checks li { display: flex; gap: 8px; }
+.up-checks li::before { content: '✓'; color: var(--accent-ink); font-weight: 700; flex: none; }
+.up-prompt-title { margin: 0; font-size: 18px; line-height: 24px; font-weight: 650; letter-spacing: -0.01em; color: var(--ink); }
+.up-prompt-body { margin: 0; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+.up-prompt-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }

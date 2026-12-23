@@ -1,0 +1,342 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper function to check if user is authenticated
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    // Helper function to check if user owns the document
+    function isOwner() {
+      return request.auth.uid == resource.data.userId;
+    }
+    
+    // Helper function to check if user owns the document being written
+    function isOwnerWriting() {
+      return request.auth.uid == request.resource.data.userId;
+    }
+
+    // Helper function to check if user is an admin
+    function isAdmin() {
+      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
+      return userDoc.data.isAdmin == true;
+    }
+
+    // Fields only the server (admin SDK) may set on users/{userId}.
+    // Admin and premium checks trust these, so clients must never write them.
+    function serverOnlyUserFields() {
+      return ['isAdmin', 'role', 'subscription', 'isPremium', 'premiumAccess', 'weeklyPass',
+              'stripeCustomerId', 'stripePaymentMethodFingerprint', 'introUsed',
+              'referralCode', 'referralCredits', 'pendingReferralCode', 'referredBy',
+              'freeMonthsEarned', 'freeMonthsRemaining', 'freeMonthsUsed', 'freeMonthsAvailable'];
+    }
+
+    // Helper function to check if user has premium subscription
+    function isPremiumUser(userId) {
+      let userDoc = get(/databases/$(database)/documents/users/$(userId));
+      return userDoc.data.subscription.status == 'active' &&
+             userDoc.data.subscription.plan.toLowerCase() == 'professional';
+    }
+
+    // Helper function to count active threads accounts for a user
+    function countActiveAccounts(userId) {
+      // Note: This would require an expensive query in production
+      // Better to track count in user document or use server-side validation
+      return true; // Simplified for now - actual counting done server-side
+    }
+
+    // OAuth states - server-only (the Functions admin SDK bypasses these rules)
+    match /oauthStates/{stateId} {
+      allow read, write: if false;
+    }
+
+    // User-scoped OAuth states subcollection
+    match /users/{userId}/oauthStates/{platform}/states/{stateId} {
+      // Only authenticated users can access their own OAuth states
+      allow read: if isAuthenticated() && request.auth.uid == userId;
+      // Server manages OAuth state creation and cleanup
+      allow write: if false;
+    }
+
+    // Beta users - allow read for authentication, allow admin writes
+    match /betaUsers/{email} {
+      // A signed-in user can check only their own entry (by uid or email); no listing
+      allow get: if isAuthenticated() && (email == request.auth.uid || email.lower() == request.auth.token.email.lower() || isAdmin());
+      allow list: if isAuthenticated() && isAdmin();
+      // Grants premium access, so only admins (or admin-SDK scripts) may write
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+    // Provisioned users - for beta user management system
+    match /provisionedUsers/{email} {
+      // A signed-in user can check only their own entry; no listing
+      allow get: if isAuthenticated() && (email.lower() == request.auth.token.email.lower() || isAdmin());
+      allow list: if isAuthenticated() && isAdmin();
+      // Admin scripts use the admin SDK; clients may not write
+      allow write: if isAuthenticated() && isAdmin();
+    }
+
+    // Users collection - authenticated users can read/write their own data, admins can read all
+    match /users/{userId} {
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow create: if isAuthenticated() && request.auth.uid == userId
+        && !request.resource.data.keys().hasAny(serverOnlyUserFields());
+      allow update: if isAuthenticated() && request.auth.uid == userId
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(serverOnlyUserFields());
+      allow delete: if false;
+
+      // Brand profile subcollection - users can read/write their own brand profiles, admins can read
+      match /brandProfile/{profileId} {
+        allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+        allow write: if isAuthenticated() && request.auth.uid == userId;
+      }
+    }
+
+    // Waitlist - allow anyone to add their email (no authentication required)
+    match /waitlist/{document} {
+      // Anyone can write to the waitlist (for email signup)
+      allow create: if true;
+      // Only allow reading your own waitlist entry or if authenticated
+      allow read: if resource.data.email == request.auth.token.email || isAuthenticated();
+      // Don't allow updates or deletes from client
+      allow update, delete: if false;
+    }
+
+    // Threads accounts - user-scoped subcollection
+    match /users/{userId}/threadsAccounts/{accountId} {
+      // Owner or admin may read accounts
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes managed by server via Admin SDK for security
+      allow write: if false;
+    }
+
+    // User-scoped threads tokens subcollection - completely blocked from client access
+    match /users/{userId}/threadsTokens/{accountId} {
+      // Server-only access for security
+      allow read, write: if false;
+    }
+
+    // Legacy threads tokens - completely blocked from client access
+    match /threadsTokens/{tokenId} {
+      allow read, write: if false; // Server-only access
+    }
+
+    // Threads posts - users can read/write their own
+    match /threadsPosts/{postId} {
+      allow read: if isAuthenticated() && isOwner();
+      allow write: if isAuthenticated() && isOwnerWriting();
+    }
+
+    // User-scoped Threads posts subcollection (preferred)
+    match /users/{userId}/threadsPosts/{postId} {
+      // Owner or admin can read
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK; block client writes
+      allow write: if false;
+    }
+
+    // ============================================
+    // BLUESKY - Multi-Channel Support
+    // ============================================
+
+    // Bluesky accounts - user-scoped subcollection
+    match /users/{userId}/blueskyAccounts/{accountId} {
+      // Owner or admin may read accounts
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes managed by server via Admin SDK for security
+      allow write: if false;
+    }
+
+    // Bluesky tokens - completely blocked from client access
+    match /users/{userId}/blueskyTokens/{accountId} {
+      // Server-only access for security (contains app passwords)
+      allow read, write: if false;
+    }
+
+    // Bluesky posts - user-scoped subcollection
+    match /users/{userId}/blueskyPosts/{postId} {
+      // Owner or admin can read
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // ============================================
+    // TELEGRAM - Multi-Channel Support
+    // ============================================
+
+    // Telegram accounts - user-scoped subcollection
+    match /users/{userId}/telegramAccounts/{accountId} {
+      // Owner or admin may read accounts
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes managed by server via Admin SDK for security
+      allow write: if false;
+    }
+
+    // Telegram tokens - completely blocked from client access
+    match /users/{userId}/telegramTokens/{accountId} {
+      // Server-only access for security (contains bot tokens)
+      allow read, write: if false;
+    }
+
+    // Telegram posts - user-scoped subcollection
+    match /users/{userId}/telegramPosts/{postId} {
+      // Owner or admin can read
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // User-scoped scheduled posts subcollection
+    match /users/{userId}/scheduledPosts/{postId} {
+      // Owner or admin can read. Writes go through the API so plan limits are enforced server-side.
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if false;
+    }
+
+    // User-scoped generated posts subcollection
+    match /users/{userId}/generatedPosts/{postId} {
+      // Allow owner or admin to read/write generated posts
+      allow read, write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // User-scoped AI analysis results subcollection
+    match /users/{userId}/aiAnalysisResults/{analysisId} {
+      // Owner or admin can read. Results are written by the API, which also counts usage.
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if false;
+    }
+
+    // User-scoped AI usage tracking subcollection
+    match /users/{userId}/aiUsage/{usageId} {
+      // Usage counters enforce credit limits, so only the server writes them
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      allow write: if false;
+    }
+
+    // User-scoped token usage tracking subcollection
+    match /users/{userId}/tokenUsage/{tokenId} {
+      // Owner or admin can read token usage data
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // User-scoped activity metrics subcollection
+    match /users/{userId}/activityMetrics/{metricId} {
+      // Owner or admin can read activity metrics
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // User-scoped activity log subcollection
+    match /users/{userId}/activityLog/{logId} {
+      // Owner or admin can read activity log
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // User progress tracking - users can read/write their own progress data
+    match /userProgress/{userId} {
+      // Owner or admin can read/write progress data
+      allow read, write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Legacy collections - allow read/write to scraped posts
+    match /scraped_posts/{document} {
+      allow read, write: if false; // Legacy, server-only
+    }
+    
+    // Allow read/write to generated posts
+    match /generated_posts/{document} {
+      allow read, write: if false; // Legacy, server-only
+    }
+    
+    // Allow read/write to scheduled posts
+    match /scheduled_posts/{document} {
+      allow read, write: if false; // Legacy, server-only
+    }
+    
+    // Allow read/write to automation runs
+    match /automation_runs/{document} {
+      allow read, write: if false; // Legacy, server-only
+    }
+    
+    // Allow read/write to automation errors
+    match /automation_errors/{document} {
+      allow read, write: if false; // Legacy, server-only
+    }
+
+    // ============================================
+    // REFERRAL SYSTEM RULES
+    // ============================================
+
+    // Referral codes - public read for validation, server-only write
+    match /referralCodes/{code} {
+      // A single code can be looked up to validate it; the list can't be read
+      allow get: if true;
+      // Only server (Admin SDK) can create/modify referral codes
+      allow write: if false;
+    }
+
+    // Referrals - users can read their own referral records only
+    match /referrals/{referralId} {
+      // Users can read referrals where they are the referrer OR the referred user
+      allow read: if isAuthenticated() &&
+                    (resource.data.referrerId == request.auth.uid ||
+                     resource.data.referredUserId == request.auth.uid);
+      // Only server (Admin SDK) can create/modify referral records
+      allow write: if false;
+    }
+
+    // Referral ledgers - users can read their own ledger only
+    match /referralLedgers/{ledgerId} {
+      // Users can read their own ledger (ledgerId format: {userId}_{year})
+      allow read: if isAuthenticated() &&
+                    ledgerId.matches(request.auth.uid + '_.*');
+      // Only server (Admin SDK) can modify ledgers
+      allow write: if false;
+    }
+
+    // ============================================
+    // LINK IN BIO RULES
+    // ============================================
+
+    // User-scoped Link in Bio pages subcollection
+    match /users/{userId}/linkInBioPages/{pageId} {
+      // Owner or admin can read/write their Link in Bio pages
+      allow read, write: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+    }
+
+    // User-scoped Link in Bio clicks subcollection (for analytics)
+    match /users/{userId}/linkInBioClicks/{clickId} {
+      // Owner or admin can read click data
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // User-scoped Link in Bio views subcollection (for analytics)
+    match /users/{userId}/linkInBioViews/{viewId} {
+      // Owner or admin can read view data
+      allow read: if isAuthenticated() && (request.auth.uid == userId || isAdmin());
+      // Writes should be performed by server via Admin SDK
+      allow write: if false;
+    }
+
+    // Public Link in Bio pages - maps slugs to user pages
+    match /linkInBioPublicPages/{slug} {
+      // Anyone can read to load a public page
+      allow read: if true;
+      // Only server (Admin SDK) can create/modify public page mappings
+      allow write: if false;
+    }
+
+    // Default rule: deny all other access
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

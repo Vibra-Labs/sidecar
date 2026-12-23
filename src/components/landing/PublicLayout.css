@@ -1,0 +1,31 @@
+/* Public header and footer, shared by every public page (landing, blog, tools, help, legal). */
+
+.lp-wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+.lp-spacer { flex: 1; }
+
+/* Public header and footer (shared by every public page) */
+.lp-header { position: sticky; top: 0; z-index: 100; background: var(--bg); border-bottom: 1px solid var(--line); color: var(--ink); }
+.lp-header-inner { height: 72px; display: flex; align-items: center; gap: 24px; }
+.lp-logo { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-size: 20px; line-height: 28px; font-weight: 650; letter-spacing: -0.01em; }
+.lp-logo-mark { width: 24px; height: 28px; background: currentColor; display: inline-block; -webkit-mask: url(../../assets/logo-mark.png) center / contain no-repeat; mask: url(../../assets/logo-mark.png) center / contain no-repeat; }
+.lp-nav { display: flex; gap: 24px; font-size: 14px; font-weight: 500; }
+.lp-nav a, .lp-signin { color: var(--ink); text-decoration: none; font-size: 14px; font-weight: 500; }
+.lp-nav a:hover, .lp-signin:hover { color: var(--accent-ink); }
+
+.lp-footer { border-top: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+.lp-footer-inner { padding-top: 40px; padding-bottom: 56px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; font-size: 14px; }
+.lp-footer-logo { display: flex; align-items: center; gap: 8px; font-weight: 650; }
+.lp-footer-logo .lp-logo-mark { width: 17px; height: 20px; }
+.lp-footer nav { display: flex; flex-wrap: wrap; gap: 20px; }
+.lp-footer a { color: var(--ink-muted); text-decoration: none; }
+.lp-footer a:hover { color: var(--accent-ink); }
+.lp-social { display: flex; gap: 12px; align-items: center; }
+.lp-copy { color: var(--ink-muted); }
+
+.lp-header a:focus-visible, .lp-footer a:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+
+@media (max-width: 760px) {
+  .lp-wrap { padding: 0 16px; }
+  .lp-header-inner { gap: 16px; }
+  .lp-nav { display: none; }
+}

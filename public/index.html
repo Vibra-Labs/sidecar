@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="icon" type="image/svg+xml" href="%PUBLIC_URL%/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="%PUBLIC_URL%/favicon-32.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="theme-color" content="#f8f7f4" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12100e" />
+    <meta
+      name="description"
+      content="Sidecar schedules your posts across Threads, Instagram, Facebook, Bluesky, and Mastodon, tracks what performs, and suggests what to post next with AI. Free plan available."
+    />
+    <meta name="author" content="Sidecar" />
+    <meta property="og:title" content="Sidecar - Social Media Scheduler and Analytics" />
+    <meta property="og:description" content="Sidecar schedules your posts across Threads, Instagram, Facebook, Bluesky, and Mastodon, tracks what performs, and suggests what to post next with AI. Free plan available." />
+    <meta property="og:image" content="https://sidecar.bz/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://sidecar.bz" />
+    <meta property="og:site_name" content="Sidecar" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Sidecar - Social Media Scheduler and Analytics" />
+    <meta name="twitter:description" content="Sidecar schedules your posts across Threads, Instagram, Facebook, Bluesky, and Mastodon, tracks what performs, and suggests what to post next with AI. Free plan available." />
+    <meta name="twitter:image" content="https://sidecar.bz/og-image.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="%PUBLIC_URL%/apple-touch-icon.png" />
+    <link rel="manifest" href="%PUBLIC_URL%/manifest.json" />
+    
+    <!-- Google Analytics & Google Ads -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-XXXXXXXXXX');
+      gtag('config', 'AW-0000000000');
+
+      // Google Ads Conversion Tracking
+      function gtag_report_conversion(url) {
+        var callback = function () {
+          if (typeof(url) != 'undefined') {
+            window.location = url;
+          }
+        };
+        gtag('event', 'conversion', {
+            'send_to': 'AW-0000000000/your-conversion-label',
+            'event_callback': callback
+        });
+        return false;
+      }
+    </script>
+
+    <!-- Microsoft Clarity -->
+    <script type="text/javascript">
+        (function(c,l,a,r,i,t,y){
+            c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+            t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+            y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+        })(window, document, "clarity", "script", "u4k190x8ns");
+    </script>
+
+    <!-- Amplitude Analytics - Loaded via npm package in analyticsService.js -->
+
+    <!-- Facebook SDK removed - Using server-side OAuth instead -->
+    <!-- See facebookApiService.startAuth() in src/services/facebookApi.js -->
+
+    <title>Sidecar - Social Media Scheduler and Analytics</title>
+
+    <!-- Custom hover effects -->
+    <style>
+      .feature-card-hover:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(124, 58, 237, 0.12);
+      }
+    </style>
+    
+    <!-- Structured Data for SEO -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "Sidecar",
+      "description": "Sidecar schedules your posts across Threads, Instagram, Facebook, Bluesky, and Mastodon, tracks what performs, and suggests what to post next with AI. Free plan available.",
+      "url": "https://sidecar.bz",
+      "applicationCategory": "Social Media Management",
+      "operatingSystem": "Web Browser",
+      "offers": {
+        "@type": "Offer",
+        "price": "15.00",
+        "priceCurrency": "USD",
+        "description": "Free plan available. Professional is $15/month or $150/year with a 7-day free trial.",
+        "category": "Subscription"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "Sidecar"
+      },
+      "keywords": "social media scheduler, threads scheduler, instagram scheduler, bluesky scheduler, social media analytics, AI content generation"
+    }
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <div style="text-align: center; padding: 50px; font-family: Arial, sans-serif;">
+        <h1>Sidecar - Social Media Scheduler and Analytics</h1>
+        <h2>Schedule across Threads, Instagram, Facebook, Bluesky, and Mastodon</h2>
+        <p>Queue posts for the best times, track what performs, and get AI suggestions for what to post next.</p>
+        <h3>Features:</h3>
+        <ul style="text-align: left; max-width: 600px; margin: 0 auto;">
+          <li>Multi-platform post scheduling</li>
+          <li>Engagement tracking and insights</li>
+          <li>AI post ideas and performance analysis</li>
+          <li>Best time to post recommendations</li>
+          <li>Link in Bio pages</li>
+        </ul>
+        <h3>Pricing:</h3>
+        <p>Free plan available. Professional is $15/month or $150/year with a 7-day free trial and a 7-day money-back guarantee.</p>
+      </div>
+    </noscript>
+    <div id="root"></div>
+  </body>
+</html>

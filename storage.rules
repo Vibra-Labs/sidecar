@@ -1,0 +1,32 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    // Allow public read access to avatars (they use download tokens for security)
+    // Write access is restricted to backend functions only
+    match /users/{userId}/avatars/{allPaths=**} {
+      allow read: if true; // Public read via download tokens
+      allow write: if false; // Only backend can write
+    }
+
+    // threads-media: User-uploaded images for scheduled posts
+    // Read: Only authenticated users can call getDownloadURL() to get tokenized URLs
+    //       Tokenized URLs bypass security rules and allow access to Threads/Bluesky APIs
+    // Write: Authenticated users can upload to their own folder
+    match /threads-media/{userId}/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // brand-assets: Brand Kit logos (primary, square, icon)
+    // Authenticated users can read/write their own brand assets
+    match /brand-assets/{userId}/{allPaths=**} {
+      allow read: if request.auth != null && request.auth.uid == userId;
+      allow write: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Deny all other access by default
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,0 +1,30 @@
+# robots.txt for Sidecar - Social Media Management Platform
+User-agent: *
+Allow: /
+
+# Block authenticated app routes (require login, shouldn't be indexed)
+Disallow: /app/
+Disallow: /api/
+
+# Sitemap location
+Sitemap: https://sidecar.bz/sitemap.xml
+
+# Multi-language support
+Allow: /?lang=es
+Allow: /*?lang=es
+
+# Google-specific directives
+User-agent: Googlebot
+Allow: /
+Crawl-delay: 0
+
+# Bing-specific directives
+User-agent: Bingbot
+Allow: /
+Crawl-delay: 0
+
+# Prevent indexing of build artifacts and config files
+Disallow: /*.json$
+Disallow: /*.xml$
+Disallow: /static/
+

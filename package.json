@@ -1,0 +1,141 @@
+{
+  "name": "sidecar",
+  "version": "0.1.0",
+  "private": true,
+  "dependencies": {
+    "@amplitude/analytics-browser": "^2.33.4",
+    "@emoji-mart/data": "^1.2.1",
+    "@emoji-mart/react": "^1.1.1",
+    "@hello-pangea/dnd": "^18.0.1",
+    "@mantine/charts": "^7.12.2",
+    "@mantine/core": "^7.12.2",
+    "@mantine/dates": "^7.12.2",
+    "@mantine/dropzone": "^7.17.8",
+    "@mantine/hooks": "^7.12.2",
+    "@mantine/notifications": "^7.12.2",
+    "@react-oauth/google": "^0.12.2",
+    "@tabler/icons-react": "^2.44.0",
+    "@testing-library/jest-dom": "^5.17.0",
+    "@testing-library/react": "^13.4.0",
+    "@testing-library/user-event": "^14.5.2",
+    "canvas-confetti": "^1.9.4",
+    "dayjs": "^1.11.19",
+    "dompurify": "^3.4.17",
+    "emoji-mart": "^5.6.0",
+    "firebase": "^12.19.0",
+    "i18next": "^25.6.3",
+    "i18next-browser-languagedetector": "^8.2.0",
+    "papaparse": "^5.5.3",
+    "qrcode.react": "^4.2.0",
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "react-helmet-async": "^2.0.5",
+    "react-i18next": "^16.3.5",
+    "react-image-crop": "^11.0.10",
+    "react-markdown": "^10.1.0",
+    "react-router-dom": "^6.30.6",
+    "react-scripts": "5.0.1",
+    "recharts": "^2.9.0",
+    "typescript": "~5.9.2"
+  },
+  "scripts": {
+    "start": "react-scripts start",
+    "start:prod": "REACT_APP_USE_EMULATORS=false react-scripts start",
+    "start:emu": "REACT_APP_USE_EMULATORS=true react-scripts start",
+    "dev:emu": "bash -c 'trap \"kill 0\" EXIT; firebase emulators:start & REACT_APP_USE_EMULATORS=true react-scripts start'",
+    "emulators": "firebase emulators:start",
+    "prebuild": "node scripts/generate-sitemap.js",
+    "build": "react-scripts build",
+    "postbuild": "react-snap",
+    "test": "react-scripts test --passWithNoTests",
+    "test:rules": "firebase emulators:exec --only firestore --project your-project-id \"node scripts/test-firestore-rules.js\"",
+    "test:coverage": "react-scripts test --coverage --watchAll=false",
+    "typecheck": "tsc --noEmit -p tsconfig.json"
+  },
+  "jest": {
+    "testMatch": [
+      "<rootDir>/src/**/*.{spec,test}.{js,jsx,ts,tsx}"
+    ]
+  },
+  "eslintConfig": {
+    "extends": [
+      "react-app",
+      "react-app/jest"
+    ],
+    "rules": {
+      "no-unused-vars": "warn",
+      "no-useless-escape": "warn",
+      "no-unreachable": "warn",
+      "import/no-anonymous-default-export": "warn",
+      "react-hooks/exhaustive-deps": "warn"
+    }
+  },
+  "browserslist": {
+    "production": [
+      ">0.2%",
+      "not dead",
+      "not op_mini all",
+      "chrome 78"
+    ],
+    "development": [
+      "last 1 chrome version",
+      "last 1 firefox version",
+      "last 1 safari version"
+    ]
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^8.20.1",
+    "@types/dompurify": "^3.0.5",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "react-snap": "^1.23.0"
+  },
+  "overrides": {
+    "nth-check": "^2.1.1",
+    "postcss": "^8.4.31",
+    "body-parser": "^1.20.3",
+    "express": "^4.21.1",
+    "jws": "^4.0.1",
+    "node-fetch": "^2.7.0",
+    "path-to-regexp": "^0.1.12",
+    "qs": "^6.14.0",
+    "send": "^0.19.0",
+    "cookie": "^0.7.1",
+    "serve-static": "^1.16.2",
+    "minimist": "^1.2.8",
+    "html-minifier": "npm:html-minifier-terser@^7.2.0",
+    "underscore": "^1.13.8"
+  },
+  "reactSnap": {
+    "include": [
+      "/",
+      "/blog",
+      "/blog/hashtags-on-threads",
+      "/blog/social-media-2026",
+      "/blog/best-times-to-post-instagram",
+      "/blog/best-times-to-post-on-threads",
+      "/blog/post-to-threads-bluesky-mastodon",
+      "/blog/how-to-schedule-threads-posts",
+      "/social-media-tips",
+      "/help",
+      "/tools",
+      "/thread-creator",
+      "/image-resizer",
+      "/color-extractor",
+      "/utm-builder",
+      "/image-compressor",
+      "/privacy",
+      "/terms",
+      "/data-deletion"
+    ],
+    "skipThirdPartyRequests": true,
+    "cacheAjaxRequests": false,
+    "puppeteerArgs": [
+      "--no-sandbox",
+      "--disable-setuid-sandbox"
+    ],
+    "minifyHtml": false
+  },
+  "packageManager": "npm@10.0.0",
+  "license": "MIT"
+}
